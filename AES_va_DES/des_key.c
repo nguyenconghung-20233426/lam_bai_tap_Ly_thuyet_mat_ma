@@ -27,26 +27,21 @@ void left_shift_bits(int *bits, int len, int shift) {
         bits[len - 1] = temp[1];
     }
 }
+
 void generate_subkeys(const int key_bits[64], int subkeys[16][48]) {
-    int permuted_key[56];
-    permute(key_bits, permuted_key, PC1, 56);
-
-    int C[28], D[28];
+    int k56[56], C[28], D[28], CD[56];
+    permute(key_bits, k56, PC1, 56);
     for (int i = 0; i < 28; i++) {
-        C[i] = permuted_key[i];
-        D[i] = permuted_key[i + 28];
+        C[i] = k56[i];
+        D[i] = k56[i + 28];
     }
-
-    for (int round = 0; round < 16; round++) {
-        left_shift_bits(C, 28, SHIFT[round]);
-        left_shift_bits(D, 28, SHIFT[round]);
-
-        int combined[56];
+    for (int r = 0; r < 16; r++) {
+        left_shift_bits(C, 28, SHIFT[r]);
+        left_shift_bits(D, 28, SHIFT[r]);
         for (int i = 0; i < 28; i++) {
-            combined[i] = C[i];
-            combined[i + 28] = D[i];
+            CD[i] = C[i];
+            CD[i + 28] = D[i];
         }
-
-        permute(combined, subkeys[round], PC2, 48);
+        permute(CD, subkeys[r], PC2, 48);
     }
 }
