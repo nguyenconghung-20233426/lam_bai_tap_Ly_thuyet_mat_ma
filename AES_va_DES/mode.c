@@ -51,3 +51,14 @@ int des_cbc_decrypt(const unsigned char *ciphertext, int cipher_len, const unsig
     }
     return cipher_len - pad_value;
 }
+void  des_cbc_encrypt_with_logging(const unsigned char *plaintext, int plain_len, const unsigned char key[8], const unsigned char iv[8], unsigned char *out_cipher, FILE *log_file) {
+    int padded_len = des_cbc_encrypt(plaintext, plain_len, key, iv, out_cipher, log_file);
+    if (log_file) {
+        fprintf(log_file, "  [DES CBC Encrypt] Ban ma: ");
+        for (int i = 0; i < padded_len; i++) {
+            fprintf(log_file, "%02X", out_cipher[i]);
+        }
+        fprintf(log_file, "\n");
+    }
+}
+
