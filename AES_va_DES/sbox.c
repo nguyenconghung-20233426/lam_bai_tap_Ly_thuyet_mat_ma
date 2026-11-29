@@ -34,8 +34,8 @@ static const int DES_S_BOX[8][4][16] = {
      {7, 11, 4, 1, 9, 12, 14, 2, 0, 6, 10, 13, 15, 3, 5, 8},
      {2, 1, 14, 7, 4, 10, 8, 13, 15, 12, 9, 0, 3, 5, 6, 11}}
 };
-void expand(const int in_32[32], int out_48[48]) {
-    static const int E[48] = {
+void expand_32_to_48(uint8_t *input, uint8_t *output) {
+    static const int expansion_table[48] = {
         32, 1, 2, 3, 4, 5,
         4, 5, 6, 7, 8, 9,
         8, 9, 10, 11, 12, 13,
@@ -45,7 +45,20 @@ void expand(const int in_32[32], int out_48[48]) {
         24, 25, 26, 27, 28, 29,
         28, 29, 30, 31, 32
     };
+
     for (int i = 0; i < 48; i++) {
-        out_48[i] = in_32[E[i] - 1];
+        int bit_position = expansion_table[i] - 1;
+        int byte_index = bit_position / 8;
+        int bit_index = bit_position % 8;
+        int bit_value = (input[byte_index] >> (7 - bit_index)) & 0x01;
+        output[i / 8] |= (bit_value << (7 - (i % 8)));
+    }
+}
+void s_box_substitution(uint8_t *input, uint8_t *output) {
+    for (int i = 0; i < 8; i++) {
+        int row = ((input[i / 6] >> (7 - (i % 6))) & 0x01) << 1 | ((input[i / 6] >> (7 - ((i + 5) % 6))) & 0x01);
+        int col = (input[i / 6] >> (7 - ((i + 1) % 6))) & 0x0F;
+        int s_box_value = DES_S_BOX[i][row][col];
+        output[i / 2] |= (s_box_value << (4 * (1 - (i % 2))));
     }
 }
