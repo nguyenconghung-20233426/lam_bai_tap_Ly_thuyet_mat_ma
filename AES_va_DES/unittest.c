@@ -45,7 +45,7 @@ void test_vi_du_2_35_hoan_vi(void) {
     bits64_to_hex(c_bits, 64, hex_c);
     printf("  [IP^-1 c] Input = 0A4CD99543423234 -> c = %s (85E813540F0AB405) -> %s\n\n",
            hex_c, check_str(hex_c, "85E813540F0AB405", 16) ? "PASS" : "FAIL");
-// 2. Kiểm thử Ví dụ 2.40 - Sinh khóa vòng (k1, k2, k16)
+/// 2. Kiểm thử Ví dụ 2.40 - Sinh khóa vòng (k1, k2, k16)
 void test_vi_du_2_40_sinh_khoa(void) {
     printf("--- 2. KIEM THU SINH KHOA VONG (Vi du 2.40) ---\n");
     int k_bits[64], subkeys[16][48];
@@ -92,7 +92,7 @@ void test_vi_du_2_35_vong_1(void) {
     // Bước 3.2: Cộng khóa EP(R0) XOR k1 = 6117BA866527
     for (int i = 0; i < 48; i++) xored[i] = ep_R0[i] ^ k1[i];
     bits64_to_hex(xored, 48, hex_xor);
-   
+    printf("  [EP XOR k1]   Ket qua = %s | Ky vong = 6117BA866527 -> %s\n",
            hex_xor, check_str(hex_xor, "6117BA866527", 12) ? "PASS" : "FAIL");
 
     // Bước 3.3: Qua 8 hộp thế S-Box -> 5C82B597
@@ -115,7 +115,7 @@ void test_vi_du_2_35_vong_1(void) {
 
     // Bước 3.6: Cập nhật L1 = R0 = F0AAF0AA, R1 = L0 XOR f(k1, R0) = EF4A6544
     for (int i = 0; i < 32; i++) R1[i] = L0[i] ^ f_out[i];
-   
+    bits64_to_hex(R0, 32, hex_L1);
     bits64_to_hex(R1, 32, hex_R1);
     printf("  [Vong 1 L1,R1] L1=%s (F0AAF0AA), R1=%s (EF4A6544) -> %s\n\n",
            hex_L1, hex_R1,
@@ -140,9 +140,19 @@ void test_vi_du_2_35_toan_trinh(void) {
     des_decrypt_block(c, k, m_dec, NULL);
     bytes8_to_bits64(m_dec, bits);
     bits64_to_hex(bits, 64, hex_dec);
-# kiem tra CBC va __has_c_attribute
     printf("  [Giai ma 16 vong] m = %s | Ky vong = 0123456789ABCDEF -> %s\n\n",
            hex_dec, check_str(hex_dec, "0123456789ABCDEF", 16) ? "PASS" : "FAIL");
+}
+
+int main(void) {
+    printf("================ UNIT TEST VI DU 2.35 & 2.40 (DES) ================\n\n");
+    test_vi_du_2_35_hoan_vi();
+    test_vi_du_2_40_sinh_khoa();
+    test_vi_du_2_35_vong_1();
+    test_vi_du_2_35_toan_trinh();
+    printf("================ HOAN TAT KIEM TRA ================\n");
+    return 0;
+}
 }
 void test_che_do_cbc_ctr(void) {
     printf("--- 6. KIEM THU CHE DO CBC & CTR (modes.c) ---\n");
