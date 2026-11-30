@@ -1,8 +1,10 @@
 #include <stdio.h>
 #include "des.h"
 #include "modes.h"
+#include <stdio.h>
+#include "des.h"
+#include "modes.h"
 
-// Chuyển chuỗi 16 ký tự Hex nhập từ bàn phím thành mảng 8 bytes
 static void hex16_to_bytes8(const char hex[17], unsigned char out[8]) {
     for (int i = 0; i < 8; i++) {
         unsigned int val = 0;
@@ -11,7 +13,6 @@ static void hex16_to_bytes8(const char hex[17], unsigned char out[8]) {
     }
 }
 
-// In mảng byte dưới dạng Hex ra cả màn hình và file log
 static void print_hex_both(FILE *f, const unsigned char *data, int len) {
     for (int i = 0; i < len; i++) {
         printf("%02X", data[i]);
@@ -19,26 +20,20 @@ static void print_hex_both(FILE *f, const unsigned char *data, int len) {
     }
 }
 
-// Tính độ dài chuỗi không cần <string.h>
 static int get_str_len(const char *str) {
     int len = 0;
     while (str[len] != '\0') len++;
     return len;
 }
 
-// Đọc cả dòng văn bản có chứa dấu cách từ bàn phím
 static void read_line(char *buf, int max_len) {
-    int i = 0;
-    int c;
+    int i = 0, c;
     while ((c = getchar()) != '\n' && c != EOF) {
-        if (i < max_len - 1) {
-            buf[i++] = (char)c;
-        }
+        if (i < max_len - 1) buf[i++] = (char)c;
     }
     buf[i] = '\0';
 }
 
-// Hàm chạy cả quá trình Mã hóa -> Giải mã 1 khối 64-bit và in từng vòng
 static void run_single_block_trace(const char pt_hex[17], const char key_hex[17], FILE *log_file) {
     unsigned char pt[8], key[8], ct[8], dec[8];
     hex16_to_bytes8(pt_hex, pt);
@@ -49,7 +44,6 @@ static void run_single_block_trace(const char pt_hex[17], const char key_hex[17]
     printf("Ban ro (Plaintext) : %s\n", pt_hex);
     printf("Khoa   (Key)       : %s\n", key_hex);
     printf("=================================================================\n");
-    // Truyền stdout để in trực tiếp từng vòng ra màn hình
     des_encrypt_block(pt, key, ct, stdout);
 
     if (log_file) {
@@ -86,9 +80,54 @@ int main(void) {
         printf("Chon chuc nang (0-3): ");
 
         if (scanf("%d", &choice) != 1) break;
-        getchar(); // Xóa ký tự Enter còn sót trong bộ đệm
+        getchar();
 
         if (choice == 0) {
             break;
+        } else if (choice == 1) {
+            char pt_hex[32], key_hex[32];
+            printf("Nhap Ban ro (16 ky tu Hex): ");
+            scanf("%16s", pt_hex);
+            printf("Nhap Khoa   (16 ky tu Hex): ");
+            scanf("%16s", key_hex);
+            getchar();
+            run_single_block_trace(pt_hex, key_hex, log_file);
+        } else if (choice == 2) {
+            char message[512], key_hex[32], iv_hex[32];
+            unsigned char key[8], iv[8], cipher_buf[528], plain_buf[528];
+
+            printf("Nhap chuoi van ban (Text bat ky): ");
+            read_line(message, sizeof(message));
+            int msg_len = get_str_len(message);
+
+            printf("Nhap Khoa (16 ky tu Hex): ");
+            scanf("%16s", key_hex);
+            printf("Nhap IV   (16 ky tu Hex): ");
+            scanf("%16s", iv_hex);
+            getchar();
+
+            hex16_to_bytes8(key_hex, key);
+            hex16_to_bytes8(iv_hex, iv);
+
+            int cbc_len = des_cbc_encrypt((const unsigned char *)message, msg_len, key, iv, cipher_buf, stdout);
+            int dec_cbc_len = des_cbc_decrypt(cipher_buf, cbc_len, key, iv, plain_buf, stdout);
+            printf(">> KET QUA DES-CBC: "); print_hex_both(log_file, cipher_buf, cbc_len);
+            printf("\n>> GIAI MA: %s\n", plain_buf);
+
+            int ctr_len = des_ctr_encrypt((const unsigned char *)message, msg_len, key, iv, cipher_buf, stdout);
+            int dec_ctr_len = des_ctr_decrypt(cipher_buf, ctr_len, key, iv, plain_buf, stdout);
+            printf(">> KET QUA DES-CTR: "); print_hex_both(log_file, cipher_buf, ctr_len);
+            printf("\n>> GIAI MA: %s\n", plain_buf);
+        } else if (choice == 3) {
+            run_single_block_trace("0123456789ABCDEF", "133457799BBCDFF1", log_file);
+        } else {
+            printf("Lua chon khong hop le!\n");
         }
     }
+
+    if (log_file) {
+        fclose(log_file);
+        printf("\n>> Da luu lich su vao 'output_ket_qua.txt'!\n");
+    }
+    return 0;
+}
