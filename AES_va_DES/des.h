@@ -1,10 +1,6 @@
 #ifndef DES_H
 #define DES_H
 
-#include <math.h>
-
-#ifndef DES_H
-#define DES_H
 
 #include <stdio.h>
 #include <math.h>
@@ -38,5 +34,4 @@ void feistel_function(const int R[32], const int subkey[48], int out_32[32]);
 void des_encrypt_block(const unsigned char in_block[8], const unsigned char key[8], unsigned char out_block[8], FILE *log_file);
 void des_decrypt_block(const unsigned char in_block[8], const unsigned char key[8], unsigned char out_block[8], FILE *log_file);
 
-#endif
 #endif

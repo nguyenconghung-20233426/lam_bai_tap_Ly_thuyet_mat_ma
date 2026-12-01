@@ -1,9 +1,6 @@
 #include <stdio.h>
 #include "des.h"
 #include "modes.h"
-#include <stdio.h>
-#include "des.h"
-#include "modes.h"
 
 static void hex16_to_bytes8(const char hex[17], unsigned char out[8]) {
     for (int i = 0; i < 8; i++) {

@@ -1,8 +1,3 @@
-#ifndef DES_H
-#define DES_H
-
-#include <stdio.h>
-#include <math.h>
 #include "des.h"
 
 void des_decrypt_block(const unsigned char in_block[8], const unsigned char key[8], unsigned char out_block[8], FILE *log_file) {
@@ -48,4 +43,4 @@ void des_decrypt_block(const unsigned char in_block[8], const unsigned char key[
         fprintf(log_file, "  => Ban ro khoi (Sau FP): %s\n\n", hex_out);
     }
 }
-#endif
+
