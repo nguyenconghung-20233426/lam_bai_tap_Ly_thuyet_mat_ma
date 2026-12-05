@@ -10,6 +10,7 @@ typedef struct
 } FSM_State;
 
 void FSM_init(FSM_State *fsm);
+
 uint32_t FSM_step(FSM_State *fsm, const uint32_t s[10]);
 
 #endif

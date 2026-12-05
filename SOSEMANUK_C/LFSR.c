@@ -19,4 +19,3 @@ void LFSR_step(uint32_t s[10])
 for (int i = 0; i < 10; i++) {
         s[i] = new_s0;
     }
-}

@@ -1,6 +1,7 @@
-
+#include <stdint.h>
 #include "FSM.h"
 #include "smath.h"
+
 
 /* Khoi tao FSM */
 void FSM_init(FSM_State *fsm)
